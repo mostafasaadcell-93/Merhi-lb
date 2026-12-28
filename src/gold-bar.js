@@ -20,7 +20,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 
-const BW = 2.05, BH = 3.35, BT = 0.3;      // bar: width, height, thickness (world units)
+const BW = 2.05, BH = 3.5, BT = 0.15;      // bar: width, height, thickness. A real 1 oz minted bar is 24 x 41 x 1.7 mm; this keeps those proportions
 const FLOOR = -BH / 2;                      // the glass it stands on
 const ROOM = 0x0a0716;                      // the dark of the room; the page shows through the canvas edges
 const ROOM_GAIN = 3.1;

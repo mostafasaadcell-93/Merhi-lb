@@ -10,9 +10,9 @@
 
   const S = {
     lang: root.lang === "ar" ? "ar" : "en", xau: MT.snapshot.xau, xag: MT.snapshot.xag, state: "wait", at: new Date(MT.snapshot.at),
-    open: null, hist: { xau: [], xag: [] }, cat: "local", calc: { id: "m24", w: 10, u: "g" }, order: null
+    open: null, cat: "local", calc: { id: "m24", w: 10, u: "g" }, order: null, tv: { m: "xau", i: "15", on: false }
   };
-  try { const h = JSON.parse(store.get("mt-hist") || "null"); if (h && h.xau && h.open && Date.now() - h.xau[h.xau.length - 1][0] < 36e5) { S.hist = { xau: h.xau, xag: h.xag }; S.open = h.open; } } catch (e) { /* start fresh */ }
+  try { const o = JSON.parse(store.get("mt-open") || "null"); if (o && o.xau > 0 && o.xag > 0) S.open = o; } catch (e) { /* start fresh */ }
 
   const t = (k, v = {}) => (MT.words[S.lang][k] ?? MT.words.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
   const usd = (n, d = 2) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -63,27 +63,11 @@
       const o = S.open && S.open[m], v = S[m], d = o ? v - o : 0, pct = o ? (d / o) * 100 : 0;
       el.className = "since " + (Math.abs(d) < 1e-9 ? "" : d > 0 ? "up" : "down");
       el.innerHTML = `<b dir="ltr">${d > 0 ? "▲" : d < 0 ? "▼" : "•"} ${d >= 0 ? "+" : "−"}${usd(Math.abs(d), m === "xau" ? 2 : 3)} (${Math.abs(pct).toFixed(2)}%)</b> <span>${esc(t("since"))}</span>`;
-      line(m);
     }
     $("#calcSum").textContent = grams ? t("calcSum", { w: ltr(+grams.toFixed(3) + " g"), p: ltr(usd((c.f * spot(c.m)) / OZ, c.m === "ag" ? 3 : 2)) }) : "";
     $("#calcWa").href = wa(t("waCalc", { w: `${S.calc.w || 0} ${t(unitWord[S.calc.u])}`, metal: t(c.id + "Long"), v: f.calc[1], t: clock(S.at) }));
-    $("#barTag").innerHTML = esc(t("barTag", { v: "\u0001" })).replace("\u0001", `<b dir="ltr">${usd(S.xau)}</b>`) + `<small>${esc(t("barHint"))}</small>`;
+    $("#barTag").innerHTML = `${esc(t("barTag"))}<b dir="ltr">${usd(S.xau)}</b>`;
     if (S.order) orderLink();
-  }
-
-  /* ---------- The line: this visit's prices, drawn as they arrive ---------- */
-  function line(m) {
-    const box = $(`[data-line="${m}"]`); if (!box) return;
-    const h = S.hist[m], svg = $("svg", box), dot = $(".spark-dot", box), W = 300, H = 70;
-    box.classList.toggle("thin", h.length < 3);
-    if (h.length < 2) { $(".ln", svg).setAttribute("d", `M0 ${H / 2}H${W}`); $(".ar", svg).setAttribute("d", ""); dot.style.cssText = "left:100%;top:50%"; return; }
-    let lo = Infinity, hi = -Infinity; for (const [, v] of h) { if (v < lo) lo = v; if (v > hi) hi = v; }
-    const pad = Math.max((hi - lo) * 0.25, hi * 0.00012); lo -= pad; hi += pad;
-    const t0 = h[0][0], span = Math.max(1, h[h.length - 1][0] - t0);
-    const pts = h.map(([tm, v]) => [((tm - t0) / span) * W, H - ((v - lo) / (hi - lo)) * H]);
-    const d = "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
-    $(".ln", svg).setAttribute("d", d); $(".ar", svg).setAttribute("d", d + `L${W} ${H}L0 ${H}Z`);
-    const end = pts[pts.length - 1]; dot.style.cssText = `left:100%;top:${(end[1] / H) * 100}%`;
   }
 
   /* ---------- The market feed ---------- */
@@ -100,8 +84,7 @@
       const now = Date.now();
       S.xau = d.xau; S.xag = d.xag; S.at = new Date(now); S.state = "live";
       if (!S.open) S.open = { xau: d.xau, xag: d.xag };
-      for (const m of ["xau", "xag"]) { S.hist[m].push([now, d[m]]); if (S.hist[m].length > 480) S.hist[m].shift(); }
-      store.set("mt-hist", JSON.stringify({ xau: S.hist.xau, xag: S.hist.xag, open: S.open }));
+      store.set("mt-open", JSON.stringify(S.open));
     } else if (S.state !== "live") S.state = "old";
     paint();
   }
@@ -127,9 +110,7 @@
   document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="g-au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc96"/><stop offset=".28" stop-color="#d9b25c"/><stop offset=".5" stop-color="#f8e7b4"/><stop offset=".74" stop-color="#c79a43"/><stop offset="1" stop-color="#e9c877"/></linearGradient>
     <linearGradient id="g-ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".28" stop-color="#b9c1cd"/><stop offset=".5" stop-color="#fbfcfe"/><stop offset=".74" stop-color="#a3acba"/><stop offset="1" stop-color="#dfe4eb"/></linearGradient>
-    <linearGradient id="g-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-    <linearGradient id="sp-au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c27a" stop-opacity=".34"/><stop offset="1" stop-color="#e3c27a" stop-opacity="0"/></linearGradient>
-    <linearGradient id="sp-ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d3e4" stop-opacity=".3"/><stop offset="1" stop-color="#c9d3e4" stop-opacity="0"/></linearGradient></defs></svg>`);
+    <linearGradient id="g-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs></svg>`);
 
   /* ---------- Text ---------- */
   function split(el) { el.innerHTML = el.textContent.split(" ").map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(" "); }
@@ -137,7 +118,7 @@
     root.lang = S.lang; root.dir = S.lang === "ar" ? "rtl" : "ltr";
     $$("[data-i]").forEach((e) => { e.textContent = t(e.dataset.i); if (e.hasAttribute("data-rise")) split(e); });
     $("#lang").textContent = S.lang === "en" ? "العربية" : "English";
-    $(".intro-skip").textContent = t("skip");
+    $("#theme").setAttribute("aria-label", t("themeBtn"));
     $("#waTop").href = $("#waContact").href = $("#fab").href = wa(t("waAsk"));
     $("#year").textContent = new Date().getFullYear();
   }
@@ -148,7 +129,6 @@
       <header><span class="sym">${sym}</span><div><h3>${esc(t(name))}</h3><p dir="ltr">${m.toUpperCase()} / USD</p></div><span class="live"><i class="dot"></i><b>LIVE</b></span></header>
       <p class="big"><b data-n="${m}" dir="ltr">—</b><span>${esc(t("perOz"))}</span></p>
       <p class="since" data-since="${m}"></p>
-      <div class="spark" data-line="${m}"><svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path class="ar" fill="url(#sp-${m === "xau" ? "au" : "ag"})"/><path class="ln" fill="none" vector-effect="non-scaling-stroke"/></svg><i class="spark-dot"></i><small>${esc(t("collecting"))}</small></div>
       <dl><div><dt>${esc(t("perG"))}</dt><dd data-n="${m}G" dir="ltr">—</dd></div><div><dt>${esc(t("perKg"))}</dt><dd data-n="${m}Kg" dir="ltr">—</dd></div></dl>
     </article>`;
     $("#boards").innerHTML = one("xau", "Au", "gold") + one("xag", "Ag", "silver");
@@ -156,7 +136,30 @@
     const items = [["XAU / USD", "xau"], [t("gold") + " 24K · " + t("perG"), "k24"], [t("gold") + " 21K · " + t("perG"), "k21"], [t("gold") + " 18K · " + t("perG"), "k18"], [t("gold") + " · " + t("perKg"), "xauKg"], ["XAG / USD", "xag"], [t("silver") + " · " + t("perG"), "xagG"], [t("silver") + " · " + t("perKg"), "xagKg"]];
     const run = items.map(([l, k]) => `<span><em dir="${root.dir}">${esc(l)}</em><b data-n="${k}" dir="ltr">—</b></span>`).join("");
     $("#tapeRun").innerHTML = `<div>${run}</div><div>${run}</div>`;
+    $("#tvM").innerHTML = [["xau", "gold"], ["xag", "silver"]].map(([m, k]) => `<button type="button" data-tvm="${m}" aria-pressed="${m === S.tv.m}">${esc(t(k))}</button>`).join("");
+    $("#tvI").innerHTML = MT.chart.frames.map(([i, l]) => `<button type="button" data-tvi="${i}" aria-pressed="${i === S.tv.i}" dir="ltr">${l}</button>`).join("");
   }
+
+  const boardsSegs = () => { $$("[data-tvm]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.tvm === S.tv.m)); $$("[data-tvi]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.tvi === S.tv.i)); };
+
+  /* ---------- Candles: TradingView's chart, asked for only when the panel comes into view ---------- */
+  function candles() {
+    if (!S.tv.on) return;
+    const box = $("#tv"), light = root.dataset.theme === "light";
+    box.className = "chart-box"; box.innerHTML = `<p class="chart-off">${esc(t("chartOff"))}</p><div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>`;
+    const sc = document.createElement("script");
+    sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"; sc.async = true;
+    sc.innerHTML = JSON.stringify({
+      autosize: true, symbol: MT.chart[S.tv.m], interval: S.tv.i, timezone: "Europe/Athens", theme: light ? "light" : "dark", style: "1",
+      locale: S.lang === "ar" ? "ar_AE" : "en", backgroundColor: light ? "rgba(255, 255, 255, 1)" : "rgba(13, 10, 26, 1)", gridColor: light ? "rgba(25, 19, 48, 0.06)" : "rgba(255, 255, 255, 0.05)",
+      hide_top_toolbar: true, hide_side_toolbar: true, hide_legend: false, hide_volume: true, allow_symbol_change: false, save_image: false, calendar: false, withdateranges: false,
+      support_host: "https://www.tradingview.com"
+    });
+    sc.onerror = () => box.classList.add("off");
+    box.lastElementChild.appendChild(sc);
+  }
+  if ("IntersectionObserver" in window) new IntersectionObserver((en, ob) => { if (en.some((e) => e.isIntersecting)) { ob.disconnect(); S.tv.on = true; candles(); } }, { rootMargin: "500px" }).observe($("#chart"));
+  else { S.tv.on = true; }
 
   /* ---------- Calculator ---------- */
   function calc() {
@@ -176,7 +179,7 @@
       <span class="art">${art(p)}</span>
       <span class="card-name">${esc(nameOf(p))}</span>
       <span class="card-meta">${esc(t("fine", { f: ltr(fineOf(p.f)) }))}</span>
-      <span class="card-val"><em>${esc(t("value"))}</em><b data-n="p:${p.id}" dir="ltr">—</b></span>
+      <span class="card-val"><b data-n="p:${p.id}" dir="ltr">—</b></span>
       <span class="card-go">${esc(t("order"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
     </button>`).join("");
     if (fresh && !reduce) { g.classList.remove("swap"); void g.offsetWidth; g.classList.add("swap"); }
@@ -198,13 +201,13 @@
   }
 
   /* ---------- Questions ---------- */
-  function faq() { $("#faqList").innerHTML = [1, 2, 3, 4].map((i) => `<details${i === 1 ? " open" : ""}><summary>${esc(t("q" + i))}<i></i></summary><p>${esc(t("a" + i))}</p></details>`).join(""); }
+  function faq() { $("#faqList").innerHTML = [1, 2, 3, 4].map((i) => `<details><summary>${esc(t("q" + i))}<i></i></summary><p>${esc(t("a" + i))}</p></details>`).join(""); }
 
-  function render() { words(); boards(); calc(); tabs(); grid(); faq(); if (S.order) sheet(); $("#barStill").innerHTML = art(P.find((p) => p.id === "LOZ")); paint(); watch(); }
+  function render() { words(); boards(); calc(); tabs(); grid(); faq(); if (S.order) sheet(); $("#barStill").innerHTML = art(P.find((p) => p.id === "LOZ")); paint(); watch(); candles(); }
 
   /* ---------- Things arrive as they come into view ---------- */
   const io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }) : null;
-  function watch() { $$("[data-reveal], [data-rise], .head, .lead, .kicker").forEach((e) => { if (e.closest(".hero")) return; if (io && !e.classList.contains("in")) io.observe(e); else e.classList.add("in"); }); }
+  function watch() { $$("[data-reveal], [data-rise], .lead").forEach((e) => { if (e.closest(".hero")) return; if (io && !e.classList.contains("in")) io.observe(e); else e.classList.add("in"); }); }
 
   /* ---------- The living background: fine gold dust that rises, twinkles, and shifts with the scroll and the pointer ---------- */
   (function dust() {
@@ -216,7 +219,7 @@
       motes = Array.from({ length: Math.round(Math.min(60, Math.max(24, (w * h) / 28000))) }, () => { const z = 0.25 + Math.random() * 0.75; return { x: Math.random() * w, y: Math.random() * h, z, r: 0.5 + z * 1.3, v: 4 + z * 11, p: Math.random() * 6.28 }; });
     };
     const draw = (tm, dt) => {
-      g.clearRect(0, 0, w, h); g.fillStyle = "#efdcae"; spx += (px - spx) * 0.04; const moved = shift; shift = 0;
+      g.clearRect(0, 0, w, h); g.fillStyle = root.dataset.theme === "light" ? "#b58a2c" : "#efdcae"; spx += (px - spx) * 0.04; const moved = shift; shift = 0;
       for (const m of motes) {
         m.y -= m.v * dt + moved * m.z * 0.22; m.x += Math.sin(tm * 0.4 + m.p) * 6 * dt;
         if (m.y < -8) m.y += h + 16; else if (m.y > h + 8) m.y -= h + 16;
@@ -255,6 +258,9 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button, a"); if (!b) return; const d = b.dataset;
     if (b.id === "lang") { S.lang = S.lang === "en" ? "ar" : "en"; try { localStorage.setItem("mt-lang", S.lang); } catch (err) { /* private mode */ } $$("[data-n]").forEach((el) => delete el.dataset.v); render(); return; }
+    if (b.id === "theme") { const th = root.dataset.theme === "light" ? "dark" : "light"; root.dataset.theme = th; try { localStorage.setItem("mt-theme", th); } catch (err) { /* private mode */ } const mc = $('meta[name="theme-color"]'); if (mc) mc.content = "#0a0716"; candles(); return; }
+    if (d.tvm) { S.tv.m = d.tvm; boardsSegs(); candles(); return; }
+    if (d.tvi) { S.tv.i = d.tvi; boardsSegs(); candles(); return; }
     if (b.id === "menuBtn") { const on = root.toggleAttribute("data-menu"); b.setAttribute("aria-expanded", on); return; }
     if (b.closest("#nav")) { root.removeAttribute("data-menu"); $("#menuBtn").setAttribute("aria-expanded", "false"); return; }
     if (d.cat) { S.cat = d.cat; tabs(); grid(true); paint(); return; }

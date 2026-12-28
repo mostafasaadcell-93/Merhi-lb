@@ -5,10 +5,11 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or deploy the 
 
 ## What is on the page
 
-- **Opening**: the Merhi mark assembles (M, the three flowing bars of the E, R, H, I), a gold hairline, then the screen parts. It plays once per visit and never with reduced motion.
+- **Opening**: the Merhi mark assembles (M, the three flowing bars of the E, R, H, I), a gold hairline, then the screen parts. It plays once per visit and never with reduced motion. A click or a key ends it early.
 - **The mark**: redrawn as shapes in `index.html` (`<merhi-logo>`). The bars of the E keep moving wherever the mark is shown.
-- **Hero**: the 3D gold bar (the same bar first made for Sama Jewelry, struck with MERHI), with the live ounce price under it.
-- **Live market**: gold and silver per ounce, per gram and per kilo, gold per gram by karat, a moving tape, and a line that draws this visit's prices.
+- **Hero**: the 3D gold bar (the same gold as the bar first made for Sama Jewelry, struck with MERHI) in the proportions of a real 1 oz minted bar, 24 x 41 x 1.7 mm, with the live ounce price under it.
+- **Live prices**: gold and silver per ounce, per gram and per kilo, gold per gram by karat, a moving tape, and a candlestick chart (TradingView's free chart widget, OANDA spot gold and silver) with 15m, 1H, 4H and 1D.
+- **Light and dark**: the button in the header switches the look and remembers it. The hero and the opening stay dark in both, because the bar is lit for the dark.
 - **Calculator**: metal, weight, unit; the value follows the live price.
 - **Products**: the four ranges from merhi.trading. Each piece shows its metal value now and opens an order sheet that writes the WhatsApp message.
 - **About, questions, contact** with a map.
