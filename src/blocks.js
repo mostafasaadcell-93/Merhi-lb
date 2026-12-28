@@ -325,6 +325,7 @@ export async function createBlocks(canvas, stage, opts = {}) {
   const pose = { yaw: pieces[index].yaw };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   let dragYaw = 0, dragVel = 0, dragging = false, moved = 0, lastX = 0, lastY = 0, lastTurn = 0, velX = 0, velY = 0, ease = 1;
+  const GRIP = 0.0058, FLING = 2.2;   // radians per pixel of drag (a swipe across a phone is about one face), and the fastest it may be thrown
   // free: how the visitor has rolled the block in the hand. A drag turns it about the upright and tips it about the
   // line across the screen, so every face can be brought round; left alone, it comes back to rest stamp up.
   const free = new THREE.Quaternion(), freeFrom = new THREE.Quaternion(), REST = new THREE.Quaternion(), dq = new THREE.Quaternion(), UP = V(0, 1, 0), ACROSS = V(1, 0, 0), corner = V(0, 0, 0);
@@ -344,10 +345,15 @@ export async function createBlocks(canvas, stage, opts = {}) {
   const onMove = (e) => {
     const r = stage.getBoundingClientRect();
     pointer.x = clamp01((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = clamp01((e.clientY - r.top) / r.height) * 2 - 1;
-    if (dragging) { const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy); velX = dx * 0.011; velY = dy * 0.011; roll(velX, velY); lastTurn = performance.now(); }
+    if (dragging) {
+      const now = performance.now(), dx = e.clientX - lastX, dy = e.clientY - lastY, ax = dx * GRIP, ay = dy * GRIP, dt = Math.min(0.05, Math.max(0.004, (now - lastTurn) / 1000));
+      lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy); roll(ax, ay);
+      velX = THREE.MathUtils.clamp(velX * 0.5 + (ax / dt) * 0.5, -FLING, FLING); velY = THREE.MathUtils.clamp(velY * 0.5 + (ay / dt) * 0.5, -FLING, FLING);   // radians a second, for the moment after the hand lets go
+      lastTurn = now;
+    }
   };
   const onDown = (e) => { if (!entered || swap) return; dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; velX = velY = 0; opts.onGrab?.(); };
-  const onUp = () => { if (!dragging) return; dragging = false; if (moved < 6) tap(); };
+  const onUp = () => { if (!dragging) return; dragging = false; if (performance.now() - lastTurn > 90) velX = velY = 0; if (moved < 6) tap(); };   // a finger that had stopped throws nothing
   window.addEventListener("pointermove", onMove, { passive: true });
   canvas.addEventListener("pointerdown", onDown);
   window.addEventListener("pointerup", onUp);
@@ -432,7 +438,7 @@ export async function createBlocks(canvas, stage, opts = {}) {
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
     const held = dragging || now - lastTurn < 6000;
     if (!dragging && !swap) {
-      if (Math.abs(velX) + Math.abs(velY) > 2e-4) { roll(velX, velY); const k = Math.pow(0.02, dt); velX *= k; velY *= k; }   // it keeps turning a moment after the hand lets go
+      if (Math.abs(velX) + Math.abs(velY) > 0.02) { roll(velX * dt, velY * dt); const k = Math.exp(-4.5 * dt); velX *= k; velY *= k; }   // it keeps turning a moment after the hand lets go
       if (!held) free.slerp(REST, Math.min(1, dt * 2.2));
     }
     ease += ((held ? 0 : 1) - ease) * Math.min(1, dt * 3);   // while it is in the hand, the slow sway and the lean to the pointer wait
