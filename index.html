@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merhi Precious Metals Trading | Gold and silver at the live price, Saida</title>
+<meta name="description" content="Gold and silver bars, ounces and coins from Merhi in Hlaliyeh, Saida. Live gold and silver prices, a value calculator, and ordering on WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0716">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merhi Precious Metals Trading">
+<meta property="og:title" content="Merhi | Gold and silver at the live price">
+<meta property="og:description" content="Bars, ounces and coins in Saida. Live prices, a calculator, and ordering on WhatsApp.">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+  /* Before first paint: language, whether the opening plays (once per visit, never with reduced motion),
+     and the Merhi wordmark. The wordmark is redrawn here as shapes: M, the three flowing bars of the E,
+     R, H, I and the house line. <merhi-logo> puts it wherever it is written, and one small loop keeps
+     the bars of the E moving like cloth, everywhere the mark is on screen. */
+  (function () {
+    var h = document.documentElement, seen = false, lang = "en";
+    try { seen = sessionStorage.getItem("mt-intro") === "1"; } catch (e) {}
+    try { lang = localStorage.getItem("mt-lang") === "ar" ? "ar" : "en"; } catch (e) {}
+    if (lang === "ar") { h.lang = "ar"; h.dir = "rtl"; }
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    h.classList.add("js");
+    if (!seen && !still) h.classList.add("show-intro");
+
+    var X0 = 104, X1 = 187, DROP = 30, TH = 22, N = 18, marks = [], uid = 0, last = 0;
+    function bar(k, t) {
+      var top = [], bot = [], i, u, x, y;
+      for (i = 0; i <= N; i++) {
+        u = i / N; x = X0 + (X1 - X0) * u;
+        y = k * 39 + DROP * u * u * (3 - 2 * u) + 3.4 * u * Math.sin(6.2832 * (u * 1.05 - t) + k * 0.8);
+        top.push(x.toFixed(1) + " " + y.toFixed(2)); bot.unshift(x.toFixed(1) + " " + (y + TH).toFixed(2));
+      }
+      return "M" + top.join("L") + "L" + bot.join("L") + "Z";
+    }
+    function wave(m, t) { for (var k = 0; k < 3; k++) m.bars[k].setAttribute("d", bar(k, t)); }
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (document.hidden || now - last < 40) return; last = now;
+      for (var i = 0; i < marks.length; i++) if (marks[i].el.offsetParent !== null) wave(marks[i], now / 4600);
+    }
+    if (window.customElements) customElements.define("merhi-logo", class extends HTMLElement {
+      connectedCallback() {
+        if (this.firstChild) return;
+        var id = "mlg" + (++uid);
+        this.innerHTML = '<svg viewBox="-2 -5 393 140" role="img" aria-label="Merhi Precious Metals Trading"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="104" y1="0" x2="187" y2="0"><stop offset="0" stop-color="#9478ea"/><stop offset="1" stop-color="#4fb6cf"/></linearGradient></defs>' +
+          '<path class="lg-l lg-m" d="M0 100V0H26L48 48 70 0H96V100H75V38L55 80H41L21 38V100Z"/>' +
+          '<g class="lg-e" fill="url(#' + id + ')"><path class="lg-b"/><path class="lg-b"/><path class="lg-b"/></g>' +
+          '<g transform="translate(193 30)"><path class="lg-l lg-r" fill-rule="evenodd" d="M0 0H42C62 0 74 13 74 31C74 45 66 55 54 60L76 100H51L32 63H22V100H0ZM22 19H40C47 19 52 24 52 31.500C52 39 47 44 40 44H22Z"/></g>' +
+          '<g transform="translate(277 30)"><path class="lg-l lg-h" d="M0 0H22V39H58V0H80V100H58V61H22V100H0Z"/></g>' +
+          '<g transform="translate(367 30)"><path class="lg-l lg-i" d="M0 0H22V100H0Z"/></g>' +
+          '<text class="lg-t" x="195" y="18.500" textLength="194" lengthAdjust="spacingAndGlyphs">PRECIOUS METALS TRADING</text></svg>';
+        var m = { el: this, bars: this.querySelectorAll(".lg-b") };
+        wave(m, 0);
+        if (!still) { marks.push(m); if (marks.length === 1) requestAnimationFrame(loop); }
+      }
+    });
+  })();
+</script>
+</head>
+<body>
+
+<!-- Opening: the mark assembles. M rises, the three bars of the E flow in and keep moving, R, H and I follow,
+     the house line and a gold hairline arrive, then the screen parts along that line and the gold bar is behind it. -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-door"></div>
+  <div class="intro-door"></div>
+  <div class="intro-stage" dir="ltr">
+    <merhi-logo class="intro-logo"></merhi-logo>
+    <i class="intro-rule"></i>
+    <p class="intro-ar" lang="ar" dir="rtl">مرعي لتجارة المعادن الثمينة</p>
+    <p class="intro-live"><i></i>Gold &middot; Silver &middot; Live market</p>
+  </div>
+  <button class="intro-skip" type="button">Skip intro</button>
+</div>
+<script>
+  (function () {
+    var r = document.getElementById("intro"), h = document.documentElement, gone = false, left = false, t1, t2;
+    function leaving() { if (gone) return; gone = true; window.__mtIntroLeft = true; window.dispatchEvent(new Event("mt-intro-leave")); }
+    function done() { leaving(); h.classList.remove("show-intro"); r.setAttribute("data-state", "done"); }
+    if (!h.classList.contains("show-intro")) { done(); return; }
+    try { sessionStorage.setItem("mt-intro", "1"); } catch (e) {}
+    t1 = setTimeout(leaving, 3250); t2 = setTimeout(done, 4500);
+    function leave() { if (left) return; left = true; clearTimeout(t1); clearTimeout(t2); leaving(); r.setAttribute("data-state", "leave"); setTimeout(done, 1050); }
+    r.addEventListener("click", leave);
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { leave(); document.removeEventListener("keydown", k); } });
+    r.addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+    r.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+  })();
+</script>
+
+<!-- The living background: two slow sheets of coloured mist and fine gold dust that drifts with the scroll -->
+<div class="living" aria-hidden="true">
+  <div class="mist mist-a"></div>
+  <div class="mist mist-b"></div>
+  <canvas id="dust"></canvas>
+</div>
+
+<header class="hd" id="hd">
+  <div class="wrap hd-bar">
+    <a class="brand" href="#top" aria-label="Merhi, home"><merhi-logo></merhi-logo></a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#market" data-i="navMarket"></a>
+      <a href="#calculator" data-i="navCalc"></a>
+      <a href="#products" data-i="navProducts"></a>
+      <a href="#about" data-i="navAbout"></a>
+      <a href="#contact" data-i="navContact"></a>
+    </nav>
+    <div class="hd-tools">
+      <a class="hd-spot" href="#market" id="hdSpot" aria-live="off"><i class="dot"></i><span>XAU</span><b id="hdXau" data-n="xau">—</b></a>
+      <button class="pill" id="lang" type="button"></button>
+      <button class="pill menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav"><i></i><i></i><span class="sr" data-i="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO: the bar ================= -->
+  <section class="hero" id="top">
+    <div class="hero-stage" id="stage">
+      <canvas id="bar" aria-hidden="true"></canvas>
+      <div class="bar-still" id="barStill" aria-hidden="true"></div>
+      <p class="bar-tag" id="barTag"></p>
+    </div>
+    <div class="wrap hero-copy">
+      <p class="kicker" data-i="heroKicker"></p>
+      <h1 class="display" data-i="heroTitle" data-rise></h1>
+      <p class="lead" data-i="heroLead"></p>
+      <div class="cta">
+        <a class="btn gold" href="#market" data-i="ctaMarket"></a>
+        <a class="btn line" id="waTop" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span data-i="ctaWa"></span></a>
+      </div>
+      <dl class="rates" id="rates">
+        <div><dt data-i="rGoldOz"></dt><dd id="rXau" data-n="xau" dir="ltr">—</dd></div>
+        <div><dt data-i="rGoldG"></dt><dd id="rXauG" data-n="xauG" dir="ltr">—</dd></div>
+        <div><dt data-i="rSilverOz"></dt><dd id="rXag" data-n="xag" dir="ltr">—</dd></div>
+        <p class="stamp"><i class="dot"></i><span data-stamp></span></p>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ================= The tape: prices passing by ================= -->
+  <div class="tape" id="tape" aria-hidden="true"><div class="tape-run" id="tapeRun"></div></div>
+
+  <!-- ================= LIVE MARKET ================= -->
+  <section class="band" id="market" aria-labelledby="market-title">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker" data-i="mkKicker"></p>
+        <h2 class="title" id="market-title" data-i="mkTitle" data-rise></h2>
+        <p class="lead" data-i="mkLead"></p>
+      </header>
+      <div class="boards" id="boards" data-reveal></div>
+      <div class="karats" data-reveal>
+        <p class="karats-label" data-i="karatsLabel"></p>
+        <div class="karats-row" id="karats"></div>
+      </div>
+      <p class="note stamp-line"><i class="dot"></i><span data-stamp></span><span class="sep">&middot;</span><span data-i="mkNote"></span></p>
+    </div>
+  </section>
+
+  <!-- ================= CALCULATOR ================= -->
+  <section class="band" id="calculator" aria-labelledby="calc-title">
+    <div class="wrap calc-grid">
+      <div class="calc-copy">
+        <p class="kicker" data-i="calcKicker"></p>
+        <h2 class="title" id="calc-title" data-i="calcTitle" data-rise></h2>
+        <p class="lead" data-i="calcLead"></p>
+        <ol class="steps" data-reveal>
+          <li><b data-i="s1a"></b><span data-i="s1b"></span></li>
+          <li><b data-i="s2a"></b><span data-i="s2b"></span></li>
+          <li><b data-i="s3a"></b><span data-i="s3b"></span></li>
+        </ol>
+      </div>
+      <div class="scale" id="scale" data-reveal>
+        <p class="scale-label" data-i="calcMetal"></p>
+        <div class="seg" id="calcM" role="group"></div>
+        <div class="scale-row">
+          <label for="calcW" data-i="calcWeight"></label>
+          <div class="scale-in"><input id="calcW" type="number" inputmode="decimal" min="0" step="any" value="10" dir="ltr"><div class="seg small" id="calcU" role="group"></div></div>
+        </div>
+        <div class="chips" id="calcQuick"></div>
+        <p class="scale-value" id="calcV" dir="ltr">—</p>
+        <p class="scale-sum" id="calcSum"></p>
+        <a class="btn gold wide" id="calcWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span data-i="calcWa"></span></a>
+        <p class="note" data-i="calcNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRODUCTS ================= -->
+  <section class="band" id="products" aria-labelledby="prod-title">
+    <div class="wrap">
+      <header class="head">
+        <p class="kicker" data-i="prKicker"></p>
+        <h2 class="title" id="prod-title" data-i="prTitle" data-rise></h2>
+        <p class="lead" data-i="prLead"></p>
+      </header>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="grid" id="grid"></div>
+      <p class="note" data-i="prNote"></p>
+    </div>
+  </section>
+
+  <!-- ================= WHY MERHI ================= -->
+  <section class="band" id="about" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <div class="about-copy">
+        <p class="kicker" data-i="abKicker"></p>
+        <h2 class="title" id="about-title" data-i="abTitle" data-rise></h2>
+        <p class="lead" data-i="abP1"></p>
+        <p class="lead soft" data-i="abP2"></p>
+        <div class="pay" data-reveal>
+          <span data-i="payLabel"></span>
+          <ul><li>OMT Pay</li><li>Whish</li><li>Visa</li><li>Mastercard</li></ul>
+        </div>
+      </div>
+      <ul class="trust" data-reveal>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.500c0 4.300-2.900 7.900-7 9.500-4.100-1.600-7-5.200-7-9.500V6l7-3Z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg><b data-i="t1a"></b><span data-i="t1b"></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg><b data-i="t2a"></b><span data-i="t2b"></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17.500" cy="17.500" r="1.800"/></svg><b data-i="t3a"></b><span data-i="t3b"></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/></svg><b data-i="t4a"></b><span data-i="t4b"></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="band" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <header class="head">
+        <p class="kicker" data-i="fqKicker"></p>
+        <h2 class="title" id="faq-title" data-i="fqTitle" data-rise></h2>
+      </header>
+      <div class="faq" id="faqList" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="band" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact-grid">
+      <div class="contact-copy">
+        <p class="kicker" data-i="ctKicker"></p>
+        <h2 class="title" id="contact-title" data-i="ctTitle" data-rise></h2>
+        <p class="lead" data-i="ctLead"></p>
+        <ul class="contact-list" data-reveal>
+          <li><span data-i="ctWhere"></span><b data-i="ctAddress"></b></li>
+          <li><span data-i="ctPhone"></span><b><a href="tel:+96171141017" dir="ltr">+961 71 141 017</a></b></li>
+          <li><span data-i="ctMail"></span><b><a href="mailto:info@merhi.investment" dir="ltr">info@merhi.investment</a></b></li>
+        </ul>
+        <div class="cta">
+          <a class="btn gold" id="waContact" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span data-i="ctaWa"></span></a>
+          <a class="btn line" href="https://www.google.com/maps?q=33.56239674,35.38937276" target="_blank" rel="noopener" data-i="ctMap"></a>
+        </div>
+      </div>
+      <div class="map" data-reveal>
+        <iframe title="Map: Merhi, Hlaliyeh, Saida" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=35.3774%2C33.5554%2C35.4014%2C33.5694&amp;layer=mapnik&amp;marker=33.56239674%2C35.38937276"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft">
+  <div class="wrap ft-top">
+    <merhi-logo class="ft-logo"></merhi-logo>
+    <p data-i="ftLine"></p>
+    <nav aria-label="Footer">
+      <a href="#market" data-i="navMarket"></a>
+      <a href="#calculator" data-i="navCalc"></a>
+      <a href="#products" data-i="navProducts"></a>
+      <a href="#about" data-i="navAbout"></a>
+      <a href="#contact" data-i="navContact"></a>
+    </nav>
+  </div>
+  <div class="wrap ft-end">
+    <p>&copy; <span id="year"></span> Merhi for Precious Metals Trading</p>
+    <p class="demo" data-i="ftDemo"></p>
+  </div>
+</footer>
+
+<a class="fab" id="fab" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg></a>
+
+<!-- The order sheet: quantity, how to receive it, how to pay; then WhatsApp -->
+<dialog class="sheet" id="sheet" aria-labelledby="shName">
+  <form method="dialog" class="sheet-in">
+    <button class="sheet-x" value="x" aria-label="Close">&times;</button>
+    <div class="sheet-art" id="shArt"></div>
+    <div class="sheet-body">
+      <p class="kicker" id="shCat"></p>
+      <h3 id="shName"></h3>
+      <p class="sheet-meta" id="shMeta"></p>
+      <div class="sheet-row"><span data-i="shQty"></span><div class="stepper"><button type="button" data-q="-1" aria-label="-1">&minus;</button><output id="shQ">1</output><button type="button" data-q="1" aria-label="+1">+</button></div></div>
+      <div class="sheet-row col"><span data-i="shGet"></span><div class="seg" id="shGetSeg" role="group"></div></div>
+      <div class="sheet-row col"><span data-i="shPay"></span><div class="seg wrapseg" id="shPaySeg" role="group"></div></div>
+      <div class="sheet-total"><span data-i="shTotal"></span><b id="shTotalV" dir="ltr"></b></div>
+      <a class="btn gold wide" id="shWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span data-i="shSend"></span></a>
+      <p class="note" data-i="shNote"></p>
+    </div>
+  </form>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.200a9.700 9.700 0 0 0-8.300 14.800L2.300 21.800l4.900-1.300A9.700 9.700 0 1 0 12 2.200Zm0 1.800a7.900 7.900 0 1 1-4 14.700l-.300-.200-2.800.700.800-2.700-.200-.300A7.900 7.900 0 0 1 12 4Zm-3.300 3.700c-.200 0-.500 0-.700.300-.300.300-1 1-1 2.300s1 2.700 1.100 2.900c.100.200 2 3.100 4.900 4.200 2.400.900 2.900.800 3.400.700.500-.100 1.700-.700 1.900-1.300.200-.700.200-1.200.200-1.300-.100-.100-.300-.200-.600-.400l-1.900-.900c-.300-.100-.500-.100-.700.200l-.800 1c-.100.200-.300.200-.600.100-.300-.100-1.200-.400-2.200-1.400-.800-.700-1.400-1.600-1.500-1.900-.200-.300 0-.400.100-.600l.400-.500c.100-.200.200-.300.300-.500.100-.200 0-.400 0-.500l-.900-2c-.200-.400-.400-.400-.600-.400h-.800Z"/></symbol></svg>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/gold-bar.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
