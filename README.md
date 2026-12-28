@@ -7,9 +7,9 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or deploy the 
 
 - **Opening**: the Merhi mark assembles (M, the three flowing bars of the E, R, H, I), a gold hairline, then the screen parts. It plays once per visit and never with reduced motion. A click or a key ends it early.
 - **The mark**: redrawn as shapes in `index.html` (`<merhi-logo>`). The bars of the E keep moving wherever the mark is shown.
-- **Hero**: the 3D gold bar (the same gold as the bar first made for Sama Jewelry, struck with MERHI) in the proportions of a real 1 oz minted bar, 24 x 41 x 1.7 mm, with the live ounce price under it.
+- **Hero**: a cast kilo block of gold and one of silver in 3D, both struck with MERHI, swapping with the transition first built for Sama Jewelry (the block spins down into the glass, the lights sweep, the next one spins up). Gold / Silver buttons under it, and the live value of the kilo on show.
 - **Live prices**: gold and silver per ounce, per gram and per kilo, gold per gram by karat, a moving tape, and a candlestick chart (TradingView's free chart widget, OANDA spot gold and silver) with 15m, 1H, 4H and 1D.
-- **Light and dark**: the button in the header switches the look and remembers it. The hero and the opening stay dark in both, because the bar is lit for the dark.
+- **Light and dark**: the button in the header switches the look and remembers it. The hero and the opening stay dark in both, because the blocks are lit for the dark.
 - **Calculator**: metal, weight, unit; the value follows the live price.
 - **Products**: the four ranges from merhi.trading. Each piece shows its metal value now and opens an order sheet that writes the WhatsApp message.
 - **About, questions, contact** with a map.
@@ -28,12 +28,12 @@ gold-api.com directly; if nothing answers, it shows the last price it knew and s
 | Texts in both languages, products, contact details | `assets/js/data.js` |
 | Colours, type, layout, animations | `assets/css/site.css` |
 | Behaviour (prices, calculator, order sheet) | `assets/js/site.js` |
-| The 3D bar | `src/gold-bar.js`, bundled into `assets/js/gold-bar.js` |
+| The 3D blocks | `src/blocks.js`, bundled into `assets/js/blocks.js` |
 
-To rebuild the bar after editing `src/gold-bar.js` (needs `three` and `esbuild`):
+To rebuild the blocks after editing `src/blocks.js` (needs `three` and `esbuild`):
 
 ```
-npx esbuild src/gold-bar.js --bundle --format=iife --minify --target=es2020 --outfile=assets/js/gold-bar.js
+npx esbuild src/blocks.js --bundle --format=iife --minify --target=es2020 --outfile=assets/js/blocks.js
 ```
 
 ## To confirm with Merhi before this goes live

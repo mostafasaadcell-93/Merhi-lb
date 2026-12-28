@@ -66,7 +66,6 @@
     }
     $("#calcSum").textContent = grams ? t("calcSum", { w: ltr(+grams.toFixed(3) + " g"), p: ltr(usd((c.f * spot(c.m)) / OZ, c.m === "ag" ? 3 : 2)) }) : "";
     $("#calcWa").href = wa(t("waCalc", { w: `${S.calc.w || 0} ${t(unitWord[S.calc.u])}`, metal: t(c.id + "Long"), v: f.calc[1], t: clock(S.at) }));
-    $("#barTag").innerHTML = `${esc(t("barTag"))}<b dir="ltr">${usd(S.xau)}</b>`;
     if (S.order) orderLink();
   }
 
@@ -203,7 +202,7 @@
   /* ---------- Questions ---------- */
   function faq() { $("#faqList").innerHTML = [1, 2, 3, 4].map((i) => `<details><summary>${esc(t("q" + i))}<i></i></summary><p>${esc(t("a" + i))}</p></details>`).join(""); }
 
-  function render() { words(); boards(); calc(); tabs(); grid(); faq(); if (S.order) sheet(); $("#barStill").innerHTML = art(P.find((p) => p.id === "LOZ")); paint(); watch(); candles(); }
+  function render() { words(); boards(); calc(); tabs(); grid(); faq(); if (S.order) sheet(); caption(); paint(); watch(); candles(); }
 
   /* ---------- Things arrive as they come into view ---------- */
   const io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }) : null;
@@ -236,15 +235,29 @@
     requestAnimationFrame(tick);
   })();
 
-  /* ---------- The 3D bar: built during the opening, entrance as the screen parts ---------- */
-  let bar = null;
+  /* ---------- The blocks: gold and silver, built during the opening, entrance as the screen parts ---------- */
+  let bar = null, onStage = 0, showAt = Infinity;
+  const BLOCKS = [["blockGold", "xauKg", "gold", "LOZ"], ["blockSilver", "xagKg", "silver", "A1K"]];
+  function caption() {
+    const [label, key] = BLOCKS[onStage];
+    $("#barLine").innerHTML = `${esc(t(label))}<b data-n="${key}" dir="ltr">—</b>`;
+    $("#barTabs").innerHTML = BLOCKS.map((b, i) => `<button type="button" data-block="${i}" aria-pressed="${i === onStage}">${esc(t(b[2]))}</button>`).join("");
+    $("#barStill").innerHTML = art(P.find((p) => p.id === BLOCKS[onStage][3]));
+    $("#stage").dataset.metal = BLOCKS[onStage][2];
+  }
+  function pick(i) { if (bar) bar.show(i); else { onStage = i; caption(); paint(); } }
+  if (!reduce) setInterval(() => {
+    if (!bar || bar.busy || document.hidden || Date.now() < showAt) return;
+    const r = $("#stage").getBoundingClientRect(); if (r.bottom < r.height * 0.5 || r.top > innerHeight - r.height * 0.5) return;
+    showAt = Date.now() + 7000; bar.next();
+  }, 500);
   (function hero() {
-    const heroIn = () => root.classList.add("hero-in");
+    const heroIn = () => { if (!root.classList.contains("hero-in")) showAt = Date.now() + 6000; root.classList.add("hero-in"); };
     const webgl = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } })();
     if (!webgl) { root.classList.add("no-3d"); heroIn(); return; }
-    const code = new Promise((ok) => (MT.createGoldBar ? ok() : window.addEventListener("mt-bar-code", ok, { once: true })));
+    const code = new Promise((ok) => (MT.createBlocks ? ok() : window.addEventListener("mt-blocks-code", ok, { once: true })));
     const curtain = new Promise((ok) => (window.__mtIntroLeft ? ok() : window.addEventListener("mt-intro-leave", ok, { once: true })));
-    const built = code.then(() => MT.createGoldBar($("#bar"), $("#stage"), { weight: "1 oz" }));
+    const built = code.then(() => MT.createBlocks($("#bar"), $("#stage"), { onShow: (i) => { onStage = i; caption(); paint(); } }));
     let fell = false;
     curtain.then(() => setTimeout(() => { if (!bar) { fell = true; root.classList.add("no-3d"); heroIn(); } }, 4500));
     Promise.all([built, curtain]).then(([b]) => {
@@ -259,6 +272,7 @@
     const b = e.target.closest("button, a"); if (!b) return; const d = b.dataset;
     if (b.id === "lang") { S.lang = S.lang === "en" ? "ar" : "en"; try { localStorage.setItem("mt-lang", S.lang); } catch (err) { /* private mode */ } $$("[data-n]").forEach((el) => delete el.dataset.v); render(); return; }
     if (b.id === "theme") { const th = root.dataset.theme === "light" ? "dark" : "light"; root.dataset.theme = th; try { localStorage.setItem("mt-theme", th); } catch (err) { /* private mode */ } const mc = $('meta[name="theme-color"]'); if (mc) mc.content = "#0a0716"; candles(); return; }
+    if (d.block) { pick(+d.block); showAt = Date.now() + 9000; return; }
     if (d.tvm) { S.tv.m = d.tvm; boardsSegs(); candles(); return; }
     if (d.tvi) { S.tv.i = d.tvi; boardsSegs(); candles(); return; }
     if (b.id === "menuBtn") { const on = root.toggleAttribute("data-menu"); b.setAttribute("aria-expanded", on); return; }
