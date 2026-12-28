@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript. No build step: open `index.html`, or deploy the 
 - **Light and dark**: the button in the header switches the look and remembers it. The hero and the opening stay dark in both, because the blocks are lit for the dark.
 - **Calculator**: metal, weight, unit; the value follows the live price.
 - **Products**: two pictures (a stack of gold blocks and a floor of silver blocks, rendered from the same 3D blocks, so they carry the MERHI stamp), then the four ranges from merhi.trading. Each piece shows its metal value now and opens an order sheet that writes the WhatsApp message.
-- **About, questions, contact** with a map.
+- **About, questions, contact** with a map. About carries two real photographs of bullion coins and bars by Zlaťáky.cz, loaded from Unsplash (free to use under the Unsplash License; credited under the pictures). Replace them with Merhi's own photos when there are some.
 - **Background**: slow violet, teal and gold mist with fine gold dust that drifts with the scroll.
 
 ## The live price

@@ -229,8 +229,8 @@ function makeBlocks(renderer, phone, opts) {
   // yaw: the angle each block rests at. w, h: the box the camera frames. up: where the camera looks, above the floor.
   // tint: the glow on the wall behind. glow: the light the block throws on the glass.
   return [
-    { group: make({ color: 0xffc45e, rough: 0.2, env: 1.15 }, { symbol: "Au", metal: "FINE GOLD", fine: "999.9", weight: "1000", unit: "GRAMS" }), yaw: 0.46, w: 3.9, h: 2.7, up: 0.36, room: 0, tint: 0x8a4a1c, glow: 0xffba5c },
-    { group: make({ color: 0xf1f3f6, rough: 0.2, env: 1 }, { symbol: "Ag", metal: "FINE SILVER", fine: "999.0", weight: "1000", unit: "GRAMS" }), yaw: 0.46, w: 3.9, h: 2.7, up: 0.36, room: 1, tint: 0x2a4470, glow: 0xc9dbff }
+    { group: make({ color: 0xffc45e, rough: 0.2, env: 1.15 }, { symbol: "Au", metal: "FINE GOLD", fine: "999.9", weight: "1000", unit: "GRAMS" }), yaw: 0.46, w: 3.9, h: 2.0, up: 0.34, room: 0, tint: 0x8a4a1c, glow: 0xffba5c },
+    { group: make({ color: 0xf1f3f6, rough: 0.2, env: 1 }, { symbol: "Ag", metal: "FINE SILVER", fine: "999.0", weight: "1000", unit: "GRAMS" }), yaw: 0.46, w: 3.9, h: 2.0, up: 0.34, room: 1, tint: 0x2a4470, glow: 0xc9dbff }
   ];
 }
 
@@ -306,14 +306,16 @@ export async function createBlocks(canvas, stage, opts = {}) {
 
   // framing: the block on show always fits its stage; a swap glides from one framing to the next
   const fit = { w: pieces[index].w, h: pieces[index].h, up: pieces[index].up };
+  let rise = 0, low = BH / 2;   // how much taller than lying flat the block on show stands right now (eased), and its half height
   const cam = { pos: new THREE.Vector3(), target: new THREE.Vector3() }, view = { w: 0, h: 0 }, lift = () => (typeof opts.lift === "function" ? opts.lift() : opts.lift || 0);
   const frame = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     if (w !== view.w || Math.abs(h - view.h) > 2) { view.w = w; view.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const dist = Math.max((fit.h * 0.5) / (t * 0.52), (fit.w * 0.5) / (t * camera.aspect * 0.88));
-    cam.target.set(0, FLOOR + fit.up - 2 * t * dist * lift(), 0);   // lift: how far above the middle of the stage the piece sits, as a share of its height
+    // a block stood on its end is taller than one lying down: the camera steps back and looks higher by as much as it has risen
+    const dist = Math.max(((fit.h + rise * 1.15) * 0.5) / (t * 0.52), (fit.w * 0.5) / (t * camera.aspect * (phone ? 0.88 : 0.77)));   // on a phone the block may fill the width; beside the headline on a wide screen it keeps clear of it
+    cam.target.set(0, FLOOR + fit.up + rise * 0.42 - 2 * t * dist * lift(), 0);   // lift: how far above the middle of the stage the piece sits, as a share of its height
     cam.pos.set(0, cam.target.y + dist * Math.sin(EL), dist * Math.cos(EL));
     const far = 2 * t * (dist + 5.5);            // the glow keeps inside the canvas, so its soft edge is never cut into a box
     halo.scale.set(Math.min(13, far * camera.aspect * 0.9), Math.min(11, far * 0.74), 1); halo.position.y = cam.target.y + far * 0.06;
@@ -336,7 +338,7 @@ export async function createBlocks(canvas, stage, opts = {}) {
   }
   /** Lay the block on show in its rolled pose, with whichever corner is lowest resting on the glass. */
   function rest() {
-    let low = 0; for (const c of CORNERS) low = Math.max(low, -corner.copy(c).applyQuaternion(free).y);
+    low = 0; for (const c of CORNERS) low = Math.max(low, -corner.copy(c).applyQuaternion(free).y);
     corner.set(0, BH / 2, 0).applyQuaternion(free);
     for (const m of [pieces[index].group, pieces[index].mirror]) { m.quaternion.copy(free); m.position.set(-corner.x, FLOOR + low - corner.y, -corner.z); }
   }
@@ -442,7 +444,7 @@ export async function createBlocks(canvas, stage, opts = {}) {
       if (!held) free.slerp(REST, Math.min(1, dt * 2.2));
     }
     ease += ((held ? 0 : 1) - ease) * Math.min(1, dt * 3);   // while it is in the hand, the slow sway and the lean to the pointer wait
-    rest();
+    rest(); rise += (Math.max(0, low * 2 - BH) - rise) * Math.min(1, dt * 5);
     const t = now / 1000, live = entered ? ease : 0;
     if (turn) { const p = clamp01((now - turn.t0) / turn.dur); turnBase = easeInOut(p) * TAU; if (p >= 1) { turn = null; turnBase = 0; } }
     spin.rotation.y = pose.yaw + dragYaw + turnBase + swapYaw + live * (Math.sin(t * 0.3) * 0.3 + pointer.sx * 0.2) + away * 1.3;

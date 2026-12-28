@@ -113,7 +113,7 @@ html[data-menu] .menu-btn i:first-child { transform: translateY(3.75px) rotate(4
 .hero { position: relative; min-height: 100svh; display: grid; align-items: center; padding-block: 110px 56px; isolation: isolate; overflow-x: clip; }
 html[data-theme="light"] .hero { background: radial-gradient(55% 50% at 12% 18%, rgba(148, 120, 234, 0.17), transparent 70%), radial-gradient(45% 45% at 92% 88%, rgba(79, 182, 207, 0.1), transparent 70%), #0a0716; border-radius: 0 0 clamp(22px, 4vw, 44px) clamp(22px, 4vw, 44px); }
 .hero-stage { position: absolute; inset-block: 0; inset-inline-end: 0; width: 60%; z-index: -1; }
-.hero-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 14%, #000 80%, transparent 98%); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 14%, #000 80%, transparent 98%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hero-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 14%, #000 80%, transparent 98%); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 14%, #000 80%, transparent 98%); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .hero-stage canvas:active { cursor: grabbing; }
 .bar-still { position: absolute; inset: 12% 0 16%; display: none; place-items: center; filter: drop-shadow(0 40px 60px rgba(205, 169, 89, 0.25)); animation: float 7s ease-in-out infinite; }
 .bar-still .piece { height: 100%; width: auto; }
@@ -130,8 +130,8 @@ html[data-theme="light"] .hero { background: radial-gradient(55% 50% at 12% 18%,
 .rates .stamp { grid-column: 1 / -1; }
 @media (max-width: 940px) {
   .hero { min-height: 0; display: block; padding-block: 0 40px; }
-  .hero-stage { position: relative; inset: auto; width: 100%; height: min(54svh, 430px); z-index: 0; }
-  .hero-stage canvas { top: 44px; height: calc(100% - 130px); }
+  .hero-stage { position: relative; inset: auto; width: 100%; height: min(58svh, 470px); z-index: 0; }
+  .hero-stage canvas { top: 40px; height: calc(100% - 124px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent 99%); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 12%, #000 84%, transparent 99%); }
   .bar-still { inset: 16% 0 14%; } .bar-tag { inset-block-end: 0; }
   .hero-copy { margin-top: 1.5rem; gap: 1.1rem; }
   .rates { width: 100%; grid-template-columns: repeat(3, 1fr); gap: 0.4rem 0.8rem; } .rates dd { font-size: 1.08rem; }
@@ -223,6 +223,8 @@ html[data-theme="light"] .tape { border-top-color: transparent; }
 .pic:hover img { transform: scale(1.05); }
 .pic span { position: absolute; inset: auto auto 1rem 1.2rem; color: #f2eef9; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.02em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
 [dir="rtl"] .pic span { inset: auto 1.2rem 1rem auto; }
+.pics.real { margin: 1.6rem 0 0; } .pics.real + .credit { margin-top: 0.5rem; color: var(--soft); font-size: 0.74rem; text-align: end; } .credit a:hover { color: var(--ink); }
+.pics.real:not(:has(figure)), .pics.real:not(:has(figure)) + .credit { display: none; }
 @media (max-width: 700px) { .pics { gap: 0.7rem; } .pic { border-radius: 18px; } .pic img { aspect-ratio: 1 / 1; } .pic span { inset: auto auto 0.7rem 0.85rem; font-size: 0.95rem; } }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
 .card { position: relative; display: grid; gap: 0.3rem; padding: 0.7rem 0.7rem 1rem; text-align: start; border: 1px solid var(--hair); border-radius: 22px; background: var(--card); box-shadow: var(--lift); transition: transform 0.5s var(--ease), border-color 0.4s, box-shadow 0.5s; animation: cardIn 0.7s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
