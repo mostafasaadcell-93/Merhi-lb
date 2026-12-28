@@ -324,15 +324,29 @@ export async function createBlocks(canvas, stage, opts = {}) {
   // state
   const pose = { yaw: pieces[index].yaw };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-  let dragYaw = 0, dragVel = 0, dragging = false, moved = 0, lastX = 0, lastTurn = 0;
+  let dragYaw = 0, dragVel = 0, dragging = false, moved = 0, lastX = 0, lastY = 0, lastTurn = 0, velX = 0, velY = 0, ease = 1;
+  // free: how the visitor has rolled the block in the hand. A drag turns it about the upright and tips it about the
+  // line across the screen, so every face can be brought round; left alone, it comes back to rest stamp up.
+  const free = new THREE.Quaternion(), freeFrom = new THREE.Quaternion(), REST = new THREE.Quaternion(), dq = new THREE.Quaternion(), UP = V(0, 1, 0), ACROSS = V(1, 0, 0), corner = V(0, 0, 0);
+  const CORNERS = [-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [V(sx * BL / 2, -BH / 2, sz * BD / 2), V(sx * TL / 2, BH / 2, sz * TD / 2)]));
+  function roll(ax, ay) {
+    const th = spin.rotation.y; ACROSS.set(Math.cos(th), 0, Math.sin(th));      // the screen's left-to-right line, seen from inside the turntable
+    free.premultiply(dq.setFromAxisAngle(ACROSS, ay)).premultiply(dq.setFromAxisAngle(UP, ax)).normalize();
+  }
+  /** Lay the block on show in its rolled pose, with whichever corner is lowest resting on the glass. */
+  function rest() {
+    let low = 0; for (const c of CORNERS) low = Math.max(low, -corner.copy(c).applyQuaternion(free).y);
+    corner.set(0, BH / 2, 0).applyQuaternion(free);
+    for (const m of [pieces[index].group, pieces[index].mirror]) { m.quaternion.copy(free); m.position.set(-corner.x, FLOOR + low - corner.y, -corner.z); }
+  }
   let entrance = null, entered = reduce, turn = null, turnBase = 0, showing = false, disposed = false, raf = 0, onScreen = true;
   let swap = null, swapYaw = 0, sweepYaw = 0;
   const onMove = (e) => {
     const r = stage.getBoundingClientRect();
     pointer.x = clamp01((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = clamp01((e.clientY - r.top) / r.height) * 2 - 1;
-    if (dragging) { const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); dragYaw += dx * 0.011; dragVel = dx * 0.011; lastTurn = performance.now(); }
+    if (dragging) { const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy); velX = dx * 0.011; velY = dy * 0.011; roll(velX, velY); lastTurn = performance.now(); }
   };
-  const onDown = (e) => { if (!entered || swap) return; dragging = true; moved = 0; lastX = e.clientX; };
+  const onDown = (e) => { if (!entered || swap) return; dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; velX = velY = 0; opts.onGrab?.(); };
   const onUp = () => { if (!dragging) return; dragging = false; if (moved < 6) tap(); };
   window.addEventListener("pointermove", onMove, { passive: true });
   canvas.addEventListener("pointerdown", onDown);
@@ -358,10 +372,10 @@ export async function createBlocks(canvas, stage, opts = {}) {
     if (i === index || swap) return Promise.resolve(index);
     return new Promise((done) => {
       const from = pieces[index], to = pieces[i];
-      if (reduce || !entered) { index = i; only(i); pose.yaw = to.yaw; fit.w = to.w; fit.h = to.h; fit.up = to.up; halo.material.color.copy(tintOf(to)); pool.material.color.copy(glowOf(to)); dragYaw = dragVel = 0; opts.onShow?.(i); done(i); return; }
+      if (reduce || !entered) { index = i; only(i); pose.yaw = to.yaw; fit.w = to.w; fit.h = to.h; fit.up = to.up; halo.material.color.copy(tintOf(to)); pool.material.color.copy(glowOf(to)); dragYaw = dragVel = velX = velY = 0; free.identity(); rest(); opts.onShow?.(i); done(i); return; }
       turn = null; turnBase = 0; dragging = false;
       swap = { t0: performance.now(), dur: 1350, from, to, i, changed: false, yaw0: pose.yaw + dragYaw, done };
-      tintA.copy(tintOf(from)); tintB.copy(tintOf(to)); glowA.copy(glowOf(from)); glowB.copy(glowOf(to)); dragYaw = dragVel = 0; pose.yaw = swap.yaw0;
+      tintA.copy(tintOf(from)); tintB.copy(tintOf(to)); glowA.copy(glowOf(from)); glowB.copy(glowOf(to)); dragYaw = dragVel = velX = velY = 0; freeFrom.copy(free); pose.yaw = swap.yaw0;
     });
   }
   const CUT = 0.42;
@@ -369,10 +383,10 @@ export async function createBlocks(canvas, stage, opts = {}) {
     const s = swap, lerp = THREE.MathUtils.lerp;
     if (p < CUT) {
       const q = p / CUT, e = easeIn(q);
-      size(1 - e); swapYaw = e * 2.6; pose.yaw = s.yaw0;
+      size(1 - e); swapYaw = e * 2.6; pose.yaw = s.yaw0; free.copy(freeFrom).slerp(REST, easeInOut(q));   // a block left rolled over rights itself on the way down
       renderer.toneMappingExposure = lerp(1, 0.5, q * q);
     } else {
-      if (!s.changed) { s.changed = true; index = s.i; only(s.i); opts.onShow?.(s.i); }
+      if (!s.changed) { s.changed = true; free.identity(); index = s.i; only(s.i); opts.onShow?.(s.i); }
       const q = (p - CUT) / (1 - CUT);
       size(easeOutBack(q)); swapYaw = (1 - easeOut(q)) * -2.4; pose.yaw = s.to.yaw;
       renderer.toneMappingExposure = lerp(0.5, 1, easeOut(q));
@@ -416,8 +430,14 @@ export async function createBlocks(canvas, stage, opts = {}) {
       if (p >= 1) { const d = entrance.done; settle(); d(); }
     } else { lookFrom.copy(cam.pos); lookAt.copy(cam.target); }
     pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3); pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3);
-    if (!dragging) { dragYaw += dragVel; dragVel *= Math.pow(0.02, dt); if (now - lastTurn > 2600) dragYaw += (Math.round(dragYaw / TAU) * TAU - dragYaw) * Math.min(1, dt * 1.6); }
-    const t = now / 1000, live = entered ? 1 : 0;
+    const held = dragging || now - lastTurn < 6000;
+    if (!dragging && !swap) {
+      if (Math.abs(velX) + Math.abs(velY) > 2e-4) { roll(velX, velY); const k = Math.pow(0.02, dt); velX *= k; velY *= k; }   // it keeps turning a moment after the hand lets go
+      if (!held) free.slerp(REST, Math.min(1, dt * 2.2));
+    }
+    ease += ((held ? 0 : 1) - ease) * Math.min(1, dt * 3);   // while it is in the hand, the slow sway and the lean to the pointer wait
+    rest();
+    const t = now / 1000, live = entered ? ease : 0;
     if (turn) { const p = clamp01((now - turn.t0) / turn.dur); turnBase = easeInOut(p) * TAU; if (p >= 1) { turn = null; turnBase = 0; } }
     spin.rotation.y = pose.yaw + dragYaw + turnBase + swapYaw + live * (Math.sin(t * 0.3) * 0.3 + pointer.sx * 0.2) + away * 1.3;
     scene.environmentRotation.y = live * Math.sin(t * 0.21) * 0.22 + sweepYaw;   // the room drifts a little, so the gold is never still
@@ -447,10 +467,12 @@ export async function createBlocks(canvas, stage, opts = {}) {
     playEntrance, settle, tap, show,
     next() { return show(index + 1); },
     get index() { return index; },
-    get busy() { return !!swap; },
+    get busy() { return !!swap || dragging || performance.now() - lastTurn < 6500; },
+    /** Roll the block on show by hand: turn (about the upright) and tip (toward the viewer), in radians. */
+    roll(turnBy, tipBy) { roll(turnBy, tipBy); lastTurn = performance.now(); },
     count: pieces.length,
     /** Draw one still frame of piece i at a given turn (used for checking the lighting and for the stand-in picture). */
-    still(i = index, yaw) { index = i; only(i); settle(); const p = pieces[i]; halo.material.color.copy(tintOf(p)); pool.material.color.copy(glowOf(p)); fit.w = p.w; fit.h = p.h; fit.up = p.up; size(1); pointer.sx = pointer.sy = pointer.x = pointer.y = 0; dragYaw = (yaw ?? p.yaw) - p.yaw; dragVel = 0; lastTurn = Infinity; showing = false; draw(0, 0); },
+    still(i = index, yaw) { index = i; free.identity(); only(i); settle(); const p = pieces[i]; halo.material.color.copy(tintOf(p)); pool.material.color.copy(glowOf(p)); fit.w = p.w; fit.h = p.h; fit.up = p.up; size(1); pointer.sx = pointer.sy = pointer.x = pointer.y = 0; dragYaw = (yaw ?? p.yaw) - p.yaw; dragVel = 0; lastTurn = Infinity; showing = false; draw(0, 0); },
     snapshot(type = "image/webp", q = 0.92) { settle(); pointer.sx = pointer.sy = 0; dragYaw = 0; draw(0, 0); return canvas.toDataURL(type, q); },
     dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp); composer.dispose(); renderer.dispose(); }
   };

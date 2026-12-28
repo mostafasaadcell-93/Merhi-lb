@@ -257,7 +257,7 @@
     if (!webgl) { root.classList.add("no-3d"); heroIn(); return; }
     const code = new Promise((ok) => (MT.createBlocks ? ok() : window.addEventListener("mt-blocks-code", ok, { once: true })));
     const curtain = new Promise((ok) => (window.__mtIntroLeft ? ok() : window.addEventListener("mt-intro-leave", ok, { once: true })));
-    const built = code.then(() => MT.createBlocks($("#bar"), $("#stage"), { onShow: (i) => { onStage = i; caption(); paint(); } }));
+    const built = code.then(() => MT.createBlocks($("#bar"), $("#stage"), { onShow: (i) => { onStage = i; caption(); paint(); }, onGrab: () => { showAt = Date.now() + 9000; } }));
     let fell = false;
     curtain.then(() => setTimeout(() => { if (!bar) { fell = true; root.classList.add("no-3d"); heroIn(); } }, 4500));
     Promise.all([built, curtain]).then(([b]) => {
